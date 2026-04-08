@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menendez Region Leaderboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #0a0a0f; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #fff; overflow: hidden; }
+  #app { width: 100vw; height: 100vh; display: flex; flex-direction: column; position: relative; }
+
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 24px 40px 16px; border-bottom: 0.5px solid rgba(255,255,255,0.08); flex-shrink: 0; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo { font-size: 28px; font-weight: 500; color: #fff; }
+  .logo span { color: #5DCAA5; }
+  .region-badge { font-size: 13px; background: rgba(93,202,165,0.12); color: #5DCAA5; border: 0.5px solid rgba(93,202,165,0.35); border-radius: 20px; padding: 5px 14px; }
+  .header-right { display: flex; gap: 36px; }
+  .stat-pill .val { font-size: 26px; font-weight: 500; color: #5DCAA5; text-align: right; }
+  .stat-pill .lbl { font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.8px; text-align: right; margin-top: 2px; }
+
+  .status-bar { display: flex; align-items: center; gap: 8px; padding: 10px 40px 6px; flex-shrink: 0; }
+  .sdot { width: 7px; height: 7px; border-radius: 50%; background: #5DCAA5; animation: pulse 2s infinite; flex-shrink: 0; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+  .stxt { font-size: 12px; color: rgba(255,255,255,0.35); }
+  .upd { font-size: 12px; color: rgba(255,255,255,0.22); margin-left: auto; }
+
+  .board { flex: 1; padding: 8px 40px 20px; display: flex; flex-direction: column; justify-content: space-evenly; }
+
+  .row { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 10px; }
+  .row.top1 { background: rgba(255,199,0,0.09); border: 0.5px solid rgba(255,199,0,0.22); }
+  .row.top2 { background: rgba(200,200,215,0.06); border: 0.5px solid rgba(200,200,215,0.13); }
+  .row.top3 { background: rgba(185,115,60,0.06); border: 0.5px solid rgba(185,115,60,0.16); }
+  .rank { font-size: 18px; font-weight: 500; width: 32px; text-align: center; color: rgba(255,255,255,0.28); flex-shrink: 0; }
+  .row.top1 .rank { color: #ffc700; }
+  .row.top2 .rank { color: #c8c8d7; }
+  .row.top3 .rank { color: #b9733c; }
+  .av { width: 38px; height: 38px; border-radius: 50%; background: rgba(93,202,165,0.18); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: #5DCAA5; flex-shrink: 0; }
+  .row.top1 .av { background: rgba(255,199,0,0.15); color: #ffc700; }
+  .row.top2 .av { background: rgba(200,200,215,0.12); color: #c8c8d7; }
+  .row.top3 .av { background: rgba(185,115,60,0.12); color: #b9733c; }
+  .name { flex: 1; font-size: 17px; color: rgba(255,255,255,0.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tbadge { font-size: 11px; color: rgba(255,255,255,0.28); margin-left: 8px; }
+  .bar-wrap { width: 120px; flex-shrink: 0; }
+  .bar-bg { height: 5px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 5px; background: #5DCAA5; border-radius: 3px; transition: width 1s ease; }
+  .row.top1 .bar-fill { background: #ffc700; }
+  .row.top2 .bar-fill { background: #c8c8d7; }
+  .row.top3 .bar-fill { background: #b9733c; }
+  .prem { font-size: 18px; font-weight: 500; color: #5DCAA5; width: 90px; text-align: right; flex-shrink: 0; }
+  .row.top1 .prem { color: #ffc700; }
+  .row.top2 .prem { color: #c8c8d7; }
+  .row.top3 .prem { color: #b9733c; }
+  .sc { font-size: 13px; color: rgba(255,255,255,0.3); width: 56px; text-align: right; flex-shrink: 0; }
+
+  /* Sale popup */
+  .popup { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 100; background: rgba(0,0,0,0.82); opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+  .popup.show { opacity: 1; }
+  .popup-card { background: #0d1a14; border: 1.5px solid rgba(93,202,165,0.5); border-radius: 20px; padding: 40px 52px; text-align: center; max-width: 420px; width: 90%; position: relative; overflow: hidden; }
+  .pop-icon { font-size: 52px; margin-bottom: 12px; }
+  .pop-eye { font-size: 13px; text-transform: uppercase; letter-spacing: 2.5px; color: #5DCAA5; margin-bottom: 8px; }
+  .pop-name { font-size: 28px; font-weight: 500; color: #fff; margin-bottom: 6px; }
+  .pop-amt { font-size: 44px; font-weight: 500; color: #5DCAA5; margin-bottom: 8px; }
+  .pop-sub { font-size: 14px; color: rgba(255,255,255,0.35); }
+  .cw { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .cdot { position: absolute; width: 9px; height: 9px; border-radius: 50%; animation: fall 2.2s ease-in forwards; }
+  @keyframes fall { 0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(600px) rotate(400deg);opacity:0} }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">Meda<span>Health</span></div>
+      <div class="region-badge">Menendez Region 💎 — Top 10</div>
+    </div>
+    <div class="header-right">
+      <div class="stat-pill">
+        <div class="val" id="reg-total">—</div>
+        <div class="lbl">Region volume</div>
+      </div>
+      <div class="stat-pill">
+        <div class="val" id="reg-sales">—</div>
+        <div class="lbl">Total sales</div>
+      </div>
+    </div>
+  </div>
+  <div class="status-bar">
+    <div class="sdot"></div>
+    <div class="stxt">Live — updates every 90s</div>
+    <div class="upd" id="upd"></div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="popup" id="popup">
+    <div class="popup-card">
+      <div class="cw" id="confetti"></div>
+      <div class="pop-icon">🎉</div>
+      <div class="pop-eye">New sale — Menendez Region</div>
+      <div class="pop-name" id="p-name"></div>
+      <div class="pop-amt" id="p-amt"></div>
+      <div class="pop-sub" id="p-sub"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_AGENTS = [
+  {name:'Jordan Smith',title:'Divisional Director',premium:34047,sales:3},
+  {name:'Adam Reifenheiser',title:'Associate',premium:24831,sales:2},
+  {name:'Kalil Hamdaoui',title:'Associate',premium:15381,sales:3},
+  {name:'Alexis Curri',title:'Senior Associate',premium:12685,sales:1},
+  {name:'Genesis Leonardotaveras',title:'Associate',premium:11897,sales:2},
+  {name:'Ashritha Manne',title:'Associate',premium:11328,sales:3},
+  {name:'KILCOYNE DIVISION💫',title:'Divisional Director',premium:8214,sales:2},
+  {name:'Logan Evans',title:'Associate',premium:8098,sales:2},
+  {name:'Alex Poindexter',title:'Senior Associate',premium:6600,sales:2},
+  {name:'Camren Ellison',title:'Associate',premium:5851,sales:1},
+  {name:'Thomas Daggett',title:'Associate',premium:5808,sales:1},
+  {name:'Jaida Boardley',title:'Associate',premium:5643,sales:3},
+  {name:'Taylor McClean',title:'Associate',premium:4716,sales:3},
+  {name:'Lucas Jafet',title:'Associate',premium:4403,sales:3},
+  {name:'Caleigh Funsch',title:'Senior Associate',premium:4224,sales:1},
+  {name:'Ashley Cavaretta',title:'Senior Associate',premium:2149,sales:1},
+  {name:'Jonathan Taylor',title:'Senior Associate',premium:1272,sales:2},
+  {name:'Nicholas Slossberg',title:'Associate',premium:1237,sales:1},
+];
+
+let agents = [...ALL_AGENTS].sort((a,b)=>b.premium-a.premium).slice(0,10).map((a,i)=>({...a,rank:i+1}));
+let prevAgents = JSON.parse(JSON.stringify(agents));
+let popQueue = [], popActive = false;
+
+function fmt(n){ return '$'+Math.round(n).toLocaleString(); }
+function initials(n){ return n.replace(/[^\w ]/g,'').trim().split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join(''); }
+
+function render(){
+  const maxP = agents[0].premium;
+  document.getElementById('reg-total').textContent = fmt(agents.reduce((s,a)=>s+a.premium,0));
+  document.getElementById('reg-sales').textContent = agents.reduce((s,a)=>s+a.sales,0)+' sales';
+  document.getElementById('upd').textContent = 'Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  agents.forEach(a => {
+    const pct = Math.round((a.premium/maxP)*100);
+    const cls = a.rank===1?'top1':a.rank===2?'top2':a.rank===3?'top3':'';
+    const div = document.createElement('div');
+    div.className = 'row '+cls;
+    div.innerHTML = `
+      <div class="rank">#${a.rank}</div>
+      <div class="av">${initials(a.name)}</div>
+      <div class="name">${a.name}<span class="tbadge">${a.title}</span></div>
+      <div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div>
+      <div class="prem">${fmt(a.premium)}</div>
+      <div class="sc">${a.sales} sale${a.sales!==1?'s':''}</div>
+    `;
+    board.appendChild(div);
+  });
+}
+
+function showPopup(sale){
+  popActive = true;
+  document.getElementById('p-name').textContent = sale.name;
+  document.getElementById('p-amt').textContent = fmt(sale.amount);
+  document.getElementById('p-sub').textContent = 'Total this week: '+fmt(sale.total);
+  spawnConfetti();
+  document.getElementById('popup').classList.add('show');
+  setTimeout(()=>{
+    document.getElementById('popup').classList.remove('show');
+    setTimeout(()=>{ popActive=false; if(popQueue.length) showPopup(popQueue.shift()); }, 400);
+  }, 5000);
+}
+
+function spawnConfetti(){
+  const w = document.getElementById('confetti'); w.innerHTML='';
+  const cols = ['#5DCAA5','#ffc700','#FF6B6B','#4ECDC4','#A8E6CF','#FFD93D'];
+  for(let i=0;i<30;i++){
+    const d = document.createElement('div'); d.className='cdot';
+    d.style.left = Math.random()*100+'%';
+    d.style.background = cols[Math.floor(Math.random()*cols.length)];
+    d.style.animationDelay = Math.random()*0.8+'s';
+    d.style.animationDuration = (1.6+Math.random()*1)+'s';
+    w.appendChild(d);
+  }
+}
+
+async function refresh(){
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        messages:[{role:'user',content:`Fetch https://alpha.mymedahealth.com/leaderboard and return ONLY valid JSON (no markdown, no backticks). Get current premium and sales for ONLY these agents in the Menendez Region: Adam Reifenheiser, Camren Ellison, Jordan Smith, Taylor McClean, Ashley Cavaretta, Jaida Boardley, Logan Evans, KILCOYNE DIVISION, Nicholas Slossberg, Alex Poindexter, Caleigh Funsch, Lucas Jafet, Genesis Leonardotaveras, Ashritha Manne, Thomas Daggett, Kalil Hamdaoui, Jonathan Taylor, Alexis Curri. Format exactly: {"agents":[{"name":"Jordan Smith","premium":34047,"sales":3}]}`}]
+      })
+    });
+    const d = await res.json();
+    const txt = (d.content||[]).map(b=>b.text||'').join('');
+    const clean = txt.replace(/```json|```/g,'').trim();
+    const json = JSON.parse(clean);
+    if(json.agents && json.agents.length > 0){
+      const sorted = [...json.agents].sort((a,b)=>b.premium-a.premium);
+      const top10 = sorted.slice(0,10).map((a,i)=>({
+        ...a, rank:i+1,
+        title: ALL_AGENTS.find(s=>s.name===a.name)?.title||'Associate'
+      }));
+      top10.forEach(fa=>{
+        const prev = prevAgents.find(p=>p.name===fa.name);
+        if(prev && fa.premium > prev.premium){
+          const sale = {name:fa.name, amount:fa.premium-prev.premium, total:fa.premium};
+          if(popActive) popQueue.push(sale); else showPopup(sale);
+        }
+      });
+      prevAgents = JSON.parse(JSON.stringify(top10));
+      agents = top10;
+      render();
+    }
+  } catch(e){ /* keep showing current data */ }
+  setTimeout(refresh, 90000);
+}
+
+render();
+setTimeout(refresh, 90000);
+</script>
+</body>
+</html>
